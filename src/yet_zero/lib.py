@@ -25,17 +25,6 @@ from pygame.draw import circle
 """OpenCV computer vision library"""
 
 
-def main():
-    print("main")
-    pg.init()
-    pg.display.set_mode((800, 800))
-    SCREEN = pg.display.get_surface()
-    Cal = Calib(SCREEN)
-    print(str(Cal.targets))
-    print("active: " + str(Cal.active))
-    Cal.draw()
-    pg.display.update()
-    sleep(2)
 
 
 def draw_text(
@@ -194,16 +183,6 @@ class YETI:
         resets calibration data, offsets and data
     """
 
-    frame = None
-    new_frame = False
-    connected = False
-    cascade = False
-    eye_detection = False
-    eye_detected = False
-    eye_frame_coords = (0, 0, 0, 0)  # make array
-    eye_frame = []
-    quad_bright = (0, 0, 0, 0)  # make array
-    offsets = (0, 0)  # make array
     data_cols = ("Exp", "Part", "Stim", "time", "x", "y", "x_pro", "y_pro")
 
     def __init__(self, usb: int, surface: pg.Surface) -> None:
@@ -213,7 +192,16 @@ class YETI:
         :param usb USB port, usually 1
         :type usb int
         """
+        self.frame = None
+        self.new_frame = False
         self.connected = False
+        self.cascade = False
+        self.eye_detection = False
+        self.eye_detected = False
+        self.eye_frame_coords = (0, 0, 0, 0)
+        self.eye_frame = []
+        self.quad_bright = (0, 0, 0, 0)
+        self.offsets = (0, 0)
         self.usb = usb
         self.surface = surface
         self.surf_size = self.surface.get_size()
@@ -460,7 +448,7 @@ class Calib:
 
     def shuffle(self, reset=True):
         self.reset()
-        self.targets = np.random.shuffle(self.targets)
+        np.random.shuffle(self.targets)
 
     def active_pos(self) -> int:
         return self.targets[self.active]

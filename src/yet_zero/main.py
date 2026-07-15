@@ -6,31 +6,26 @@ import logging as log
 import os
 import sys
 import time
+from importlib import resources
 
 import pandas as pd
 import pygame as pg
 from pygame.locals import *
 
-import libyeti14 as yeti14  ## importing everything from the module
-from libyeti14 import draw_text  ## we will use this a lot
-
-"""
-Name of file containing the Stimuli. By switching the stimulus file,
-different versions of the experiment can be tested. A shortened stimulus
-file speeds up the testing cycles.
-"""
-
-
-"""
-The Yeti14 engine provides classes for measuring and recording ET data,
-handling a set of stimuli and calibrating the eye tracker.
-"""
+from .lib import Calib, StimulusSet, YETI, draw_text, frame_to_surf
 
 
 def main():
+    read_config()
+    setup()
+    init_pygame()
+    _main_loop()
+
+
+def _main_loop():
     # Connecting YET
 
-    Yet = yeti14.YETI(USB, SURF)
+    Yet = YETI(USB, SURF)
     if not Yet.connected:
         log.error("YET could not connect with USB " + str(USB))
         sys.exit()
@@ -49,7 +44,7 @@ def main():
 
     # Reading picture infos
     if os.path.isfile(STIM_PATH):
-        STIMS = yeti14.StimulusSet(STIM_PATH)
+        STIMS = StimulusSet(STIM_PATH)
         log.info(str(STIMS.n()) + " stimuli loaded")
         if SHUFFLE:
             STIMS.shuffle()
@@ -65,13 +60,13 @@ def main():
     """
 
     ## Calibration screens
-    Cal = yeti14.Calib(SURF)
+    Cal = Calib(SURF)
     log.info("Calibration screen loaded with " + str(Cal.n()) + " targets")
     """
     A calibration object is created with a default 3x3 grid
     """
 
-    QCal = yeti14.Calib(SURF, pro_positions=[0.5, 0.5])
+    QCal = Calib(SURF, pro_positions=[0.5, 0.5])
     """
     The quick calibration is created with one center target. Target positions are given
     as proportions of the screen surface.
@@ -296,13 +291,13 @@ def main():
 
         if STATE == "Detect":
             if Yet.eye_detected:
-                Img = yeti14.frame_to_surf(
+                Img = frame_to_surf(
                     Yet.eye_frame, (int(SURF_SIZE[0] * 0.5), int(SURF_SIZE[1] * 0.5))
                 )
                 draw_text("Eye detected!", SURF, (0.1, 0.85), FONT, color=col_green)
                 draw_text("Space to continue", SURF, (0.1, 0.9), Font)
             else:
-                Img = yeti14.frame_to_surf(
+                Img = frame_to_surf(
                     Yet.frame, (int(SURF_SIZE[0] * 0.5), int(SURF_SIZE[1] * 0.5))
                 )
                 draw_text("Trying to detect an eye.", SURF, (0.1, 0.85), FONT)
@@ -408,7 +403,7 @@ def setup():
         RESULT_DIR, YETA_NAME + "_" + EXP_ID + EXPERIMENTER + PART_ID + ".csv"
     )
     """File name for data"""
-    EYECASC = "haarcascade_eye.xml"
+    EYECASC = str(resources.files("yet_zero") / "haarcascade_eye.xml")
 
     ##### Logging #####
     log.basicConfig(filename="Yet.log", level=log.INFO)
@@ -436,7 +431,5 @@ def init_pygame():
     BACKGR_COL = col_white
 
 
-read_config()
-setup()
-init_pygame()
-main()
+if __name__ == "__main__":
+    main()
