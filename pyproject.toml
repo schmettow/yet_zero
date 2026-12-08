@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "yet-zero"
-version = "0.1.0"
+version = "0.2.0"
 description = "Low-budget eye tracking using a USB endoscope camera, OpenCV, and a simple linear decoder"
 readme = "README.md"
 license = {text = "Apache-2.0"}
