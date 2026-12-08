@@ -25,25 +25,20 @@ require(ggimg)
 
 ## Input and preparation
 
-Yet Zero produces output in CSV format, containing meta data and measured coordinates. 
-Per session, one CSV file is created.
-During preparation we read in all CSV files, combine them into a single data frame, and add external meta data on stimuli and areas of interest (AOI).
+Yet Zero produces output in CSV format, containing meta data and measured coordinates. Per session, one CSV file is created. During preparation we read in all CSV files, combine them into a single data frame, and add external meta data on stimuli and areas of interest (AOI).
 
 For this process, the following standard files and folders are used:
 
-1. A folder "Data/" containing all CSV files produced by Yet Zero
-1. A folder "Stimuli/" containing all stimulus images
-1. A file "Stimuli/Stimuli.csv" containing meta data on the stimuli
-1. A file "Stimuli/AOI.csv" containing definitions of areas of interest (AOI) on the stimuli
+1.  A folder "Data/" containing all CSV files produced by Yet Zero
+2.  A folder "Stimuli/" containing all stimulus images
+3.  A file "Stimuli/Stimuli.csv" containing meta data on the stimuli
+4.  A file "Stimuli/AOI.csv" containing definitions of areas of interest (AOI) on the stimuli
 
-We begin with reading in in th stimulus data and how this can be put into static ggplot figures. 
-This is particularly useful for checking the AOI definitions visually. 
+We begin with reading in in th stimulus data and how this can be put into static ggplot figures. This is particularly useful for checking the AOI definitions visually.
 
 ### Reading Stimulus meta data
 
-The following function reads in the stimulus meta data from the specified CSV file, and adds the image paths and image data.
-The `col_types = col(...)` argument specifies the expected data types of each column in the CSV file. Always remember that CSV data is of type Character, including the numbers. `read_csv` often guesses the data type correctly, but there exist fringe cases, where this fails.
-
+The following function reads in the stimulus meta data from the specified CSV file, and adds the image paths and image data. The `col_types = col(...)` argument specifies the expected data types of each column in the CSV file. Always remember that CSV data is of type Character, including the numbers. `read_csv` often guesses the data type correctly, but there exist fringe cases, where this fails.
 
 ```{r}
 col_types_Stim <- cols(  File = col_character(),
@@ -97,27 +92,19 @@ G_0
 
 ### Reading csv
 
-The following code contains two functions. The first function `read_yz_csv` reads in a single CSV file, removes duplicate rows (which can occur when the eye tracker loses track of the eye).
-The second function `read_yz_files` takes a *list* of file names and reads them, combines them into a single data frame, and adds stimulus meta data from the stimulus table created above. 
+The following code contains two functions. The first function `read_yz_csv` reads in a single CSV file, removes duplicate rows (which can occur when the eye tracker loses track of the eye). The second function `read_yz_files` takes a *list* of file names and reads them, combines them into a single data frame, and adds stimulus meta data from the stimulus table created above.
 
-** Notes **
+\*\* Notes \*\*
 
-The `map_df()` function is a so called *iterator*. Iterators are called *super functions*, where one of the function arguments is a function itself. In R iterators are the default way to do an operation repeatedly over a data set.
-Now you know why tidy R never uses for loops, like in Python. And you know one reason why R is called a *functional programming language*!
+The `map_df()` function is a so called *iterator*. Iterators are called *super functions*, where one of the function arguments is a function itself. In R iterators are the default way to do an operation repeatedly over a data set. Now you know why tidy R never uses for loops, like in Python. And you know one reason why R is called a *functional programming language*!
 
+There is another famous piece of data science at work here. Think about the problem of adding the Stimulus meta data to the eye tracking data. Try to picture how you would do it manually:
 
-There is another famous piece of data science at work here. 
-Think about the problem of adding the Stimulus meta data to the eye tracking data. 
-Try to picture how you would do it manually: 
+1.  Identify matching Stimulus ID in both tables
+2.  Copy the meta data from the Stimulus table to the eye tracking data table
+3.  Repeat for all rows in the eye tracking data table.
 
-1. Identify matching Stimulus ID in both tables
-2. Copy the meta data from the Stimulus table to the eye tracking data table
-3. Repeat for all rows in the eye tracking data table.
-
-This operation is called a *join* in Data Science. 
-A precondition for joins is that the table have matching identifiers to create the relationship.
-Here this is the `Stim` column.
-
+This operation is called a *join* in Data Science. A precondition for joins is that the table have matching identifiers to create the relationship. Here this is the `Stim` column.
 
 ```{r read_data}
 read_yz_csv <- function(file){
@@ -150,8 +137,7 @@ read_yz_data <- function(files, stim_tab){
 
 ```
 
-Before we can use this function, we have to create a list of all Csv files we want to process.
-The shown default is to read all csv files from directory `Data`. 
+Before we can use this function, we have to create a list of all Csv files we want to process. The shown default is to read all csv files from directory `Data`.
 
 ```{r reading_csv}
 csv_files <- dir(path = "Data/",
@@ -171,7 +157,6 @@ Before continue with AOI coding, we take a look at the data of the last particip
 
 Here we also introduce some basic visualizations of raw data, or overlays to the grid of Stimuli. The following function extracts the data of the last participant only.
 
-
 ```{r}
 get_last_part <- function(data){
   last_part <- 
@@ -182,7 +167,6 @@ get_last_part <- function(data){
 }
 
 ```
-
 
 Here we extend the stimulus grid G_0 with points of measurement. See how the `geom_point` function takes a `data` argument, which allows us to specify a different data frame than the one used for the base ggplot object G_0 (which is the table of stimuli).
 
@@ -197,8 +181,8 @@ G_0 +
              data = get_last_part(D_0),
              inherit.aes = F)
 ```
-In some studies, eye tracking data is used on theories that predict a certain sequence, such as: first look at the eyes, then at the mouth, then back to the eyes. The following variation shows the path of the last participant, by connecting the points with lines.
 
+In some studies, eye tracking data is used on theories that predict a certain sequence, such as: first look at the eyes, then at the mouth, then back to the eyes. The following variation shows the path of the last participant, by connecting the points with lines.
 
 ```{r pathmap_last}
 G_0 +
@@ -214,6 +198,7 @@ G_0 +
              inherit.aes = F,
             data = get_last_part(D_0))
 ```
+
 When we joined in the stimulus meta data, we also imported all the meta data this table specifies. The following code compares the eye tracking data for two stimulus conditions: white vs dark scleras.
 
 ```{r}
@@ -227,7 +212,6 @@ G_0 +
              inherit.aes = F)
 ```
 
-
 Finally, the following plot shows how data from all participants can be visualized, by coloring by participant identifier.
 
 ```{r heatmap_all}
@@ -240,11 +224,9 @@ G_0 +
   facet_wrap(~Stim)
 ```
 
-
 ## Deriving measures
 
 Often, it is relevant to know where someone is looking at, but not always. Here we derive a simple measure, the total distance ther eyes travelled during stimulus presentation.
-
 
 ```{r}
 add_travel <- 
@@ -275,12 +257,9 @@ The main use case for eye tracking is to measure how often or how long, or in wh
 
 AOIs are defined as rectangles on the stimulus images. The following function reads in the AOI definitions from a CSV file, and merges them with the stimulus meta data to create absolute coordinates for each AOI on each stimulus.
 
-
 ## Reading AOI
 
-The function defined here makes againn use of a join operation, 
-which merges the stimulus meta data with the AOI rectangle definitions. 
-Different to the previous join, the linking iodentifier is not the Stimulus ID, but the face. This is a difference, as in this experiment, the same face appeared in two conditions regarding the sclera color. This is also the reason why the join is many-to-many.
+The function defined here makes againn use of a join operation, which merges the stimulus meta data with the AOI rectangle definitions. Different to the previous join, the linking iodentifier is not the Stimulus ID, but the face. This is a difference, as in this experiment, the same face appeared in two conditions regarding the sclera color. This is also the reason why the join is many-to-many.
 
 ```{r}
 read_yz_aoi <- 
@@ -302,7 +281,6 @@ read_yz_aoi <-
   }
 
 ```
-
 
 ```{r reading_aoi}
 AOI <- read_yz_aoi(stim_tab = Stimuli)
@@ -333,8 +311,7 @@ G_1
 
 We have the AOI definitions, now we can classify each eye tracking observation according to the AOI it falls into. For this purpose, we do a many-to-many join between the eye tracking data and the AOI definitions, based on the Face identifier. With three AOIs, this creates three data rows from one.
 
-But this is just an intermediate step. Next, we filter only those rows, where the measure falls into the AOI. As long as the AOIs are non-overlapping, there can only be one (or zero) match.   Then we check for each observation if it falls into the rectangle defined by the AOI. If so, we keep that observation-AOI combination. Finally, we right-join this result with the original eye tracking data to keep all observations, and assign "Outside" to those observations that did not fall into any AOI.
-
+But this is just an intermediate step. Next, we filter only those rows, where the measure falls into the AOI. As long as the AOIs are non-overlapping, there can only be one (or zero) match. Then we check for each observation if it falls into the rectangle defined by the AOI. If so, we keep that observation-AOI combination. Finally, we right-join this result with the original eye tracking data to keep all observations, and assign "Outside" to those observations that did not fall into any AOI.
 
 ```{r}
 D_2 <- 
@@ -373,9 +350,9 @@ G_0 +
 
 A *visit* is a closed sequence of eye positions in the same region. The following code uses a combined criterion for setting a new visits:
 
--   the position falls into a different AOI
+- the position falls into a different AOI
 
--   OR: the travel traveled from the previous position exceeds a certain threshold
+- OR: the travel traveled from the previous position exceeds a certain threshold
 
 ```{r}
 
@@ -425,7 +402,6 @@ G_4
 
 ```
 
-
 ## Participant-level analysis
 
 ### Frequencies and durations
@@ -441,7 +417,7 @@ D_4 <-
   mutate(congruent = (Sclera == Skull))
 
 
-D_4
+sample_n(D_4, 20)
 
 ```
 
@@ -458,7 +434,6 @@ G_6
 
 ```
 
-
 ```{r}
 
 G_7 <-
@@ -470,5 +445,3 @@ G_7 <-
 G_7
 
 ```
-
-
